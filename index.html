@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lojistik &amp; Tedarik Zinciri Karar Destek Sistemi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1> Lojistik &amp; Tedarik Zinciri Sevkiyat Gecikme Riski Paneli</h1>
+            <p>Sipariş verildiği anda sevkiyatın gecikme olasılığını hesaplayan ve operasyonel darboğazları öngören Karar Destek Sistemi</p>
+        </header>
+
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <span>Analiz Edilen Toplam Sipariş</span>
+                <h2>{{ total_orders }}</h2>
+            </div>
+            <div class="kpi-card">
+                <span>Tarihsel Gecikme Oranı</span>
+                <h2>%{{ avg_delay }}</h2>
+            </div>
+            <div class="kpi-card">
+                <span>Ortalama Planlanan Süre</span>
+                <h2>{{ avg_days }} Gün</h2>
+            </div>
+        </section>
+
+        <main class="form-card">
+            <h2 class="section-title">Yeni Sevkiyat Parametreleri</h2>
+            <form method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Taşıma Modu (Shipping Mode)</label>
+                        <select name="shipping_mode">
+                            {% for item in options.shipping_modes %}
+                            <option value="{{ item }}" {% if form_data.get('shipping_mode') == item %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pazar (Market)</label>
+                        <select name="market">
+                            {% for item in options.markets %}
+                            <option value="{{ item }}" {% if form_data.get('market') == item %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ürün Adedi</label>
+                        <input type="number" name="quantity" min="1" value="{{ form_data.get('quantity', 2) }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Planlanan Teslimat Süresi (Gün)</label>
+                        <input type="number" name="days_scheduled" min="0" max="6" value="{{ form_data.get('days_scheduled', 4) }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sipariş Bölgesi (Order Region)</label>
+                        <select name="order_region">
+                            {% for item in options.regions %}
+                            <option value="{{ item }}" {% if form_data.get('order_region') == item %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sipariş Tutarı ($)</label>
+                        <input type="number" step="0.01" name="sales" min="1" value="{{ form_data.get('sales', 250.0) }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ödeme Tipi</label>
+                        <select name="payment_type">
+                            {% for item in options.payment_types %}
+                            <option value="{{ item }}" {% if form_data.get('payment_type') == item %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Departman Adı</label>
+                        <select name="department_name">
+                            {% for item in options.departments %}
+                            <option value="{{ item }}" {% if form_data.get('department_name') == item %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>İndirim Oranı (0.00 - 0.50)</label>
+                        <input type="number" step="0.01" name="discount_rate" min="0" max="0.5" value="{{ form_data.get('discount_rate', 0.05) }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Müşteri Segmenti</label>
+                        <select name="customer_segment">
+                            {% for item in options.segments %}
+                            <option value="{{ item }}" {% if form_data.get('customer_segment') == item %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ürün Kategorisi</label>
+                        <select name="category_name">
+                            {% for item in options.categories %}
+                            <option value="{{ item }}" {% if form_data.get('category_name') == item %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sipariş Saati (0 - 23)</label>
+                        <input type="number" name="order_hour" min="0" max="23" value="{{ form_data.get('order_hour', 14) }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sipariş Günü</label>
+                        <select name="order_dayofweek">
+                            <option value="0" {% if form_data.get('order_dayofweek') == '0' %}selected{% endif %}>Pazartesi</option>
+                            <option value="1" {% if form_data.get('order_dayofweek') == '1' %}selected{% endif %}>Salı</option>
+                            <option value="2" {% if form_data.get('order_dayofweek') == '2' %}selected{% endif %}>Çarşamba</option>
+                            <option value="3" {% if form_data.get('order_dayofweek') == '3' %}selected{% endif %}>Perşembe</option>
+                            <option value="4" {% if form_data.get('order_dayofweek') == '4' %}selected{% endif %}>Cuma</option>
+                            <option value="5" {% if form_data.get('order_dayofweek') == '5' %}selected{% endif %}>Cumartesi</option>
+                            <option value="6" {% if form_data.get('order_dayofweek') == '6' %}selected{% endif %}>Pazar</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sipariş Ayı (1 - 12)</label>
+                        <input type="number" name="order_month" min="1" max="12" value="{{ form_data.get('order_month', 6) }}" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Gecikme Riskini Hesapla</button>
+            </form>
+
+            {% if result %}
+            <div class="result-box {% if result.is_high_risk %}result-high{% else %}result-low{% endif %}">
+                <div class="risk-score">%{{ result.probability }}</div>
+                <div class="risk-details">
+                    <h3>{{ result.title }}</h3>
+                    <p>{{ result.message }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
+
+data/*.csv
+data/*.db
+data/*.sqlite
+models/*.joblib
+
